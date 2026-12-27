@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['ajax_search'])) {
         ORDER BY name
         LIMIT 8
     ");
-    $suggestionStmt->execute([$suggestionTerm . '%']);
+    $suggestionStmt->execute(['%' . $suggestionTerm . '%']);
     echo json_encode($suggestionStmt->fetchAll(), JSON_UNESCAPED_UNICODE);
     exit;
 }
