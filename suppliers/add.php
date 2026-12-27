@@ -135,19 +135,19 @@ unset($_SESSION['success'], $_SESSION['error']);
                         </div>
                         <div class="form-group">
                             <label for="contact_person">Contact Person</label>
-                            <input type="text" id="contact_person" name="contact_person" placeholder="Contact person name" pattern="[\p{L}][\p{L} '\-]*" title="Use letters, spaces, apostrophes, and hyphens only." maxlength="100">
+                            <input type="text" id="contact_person" name="contact_person" placeholder="Contact person name" pattern="[\p{L}][\p{L} '\-]*" title="Use letters, spaces, apostrophes, and hyphens only." maxlength="100" required>
                         </div>
                         <div class="form-group">
                             <label for="email">Email</label>
-                            <input type="email" id="email" name="email" placeholder="supplier@example.com" maxlength="254">
+                            <input type="email" id="email" name="email" placeholder="supplier@example.com" maxlength="254" required>
                         </div>
                         <div class="form-group">
                             <label for="phone">Phone</label>
-                            <input type="tel" id="phone" name="phone" placeholder="Phone number" pattern="[0-9+() .\-]{7,20}" title="Use 7-20 digits and phone symbols only." maxlength="20">
+                            <input type="tel" id="phone" name="phone" placeholder="Phone number" pattern="[0-9+() .\-]{7,20}" title="Use 7-20 digits and phone symbols only." maxlength="20" required>
                         </div>
                         <div class="form-group full">
                             <label for="address">Address</label>
-                            <textarea id="address" name="address" placeholder="Supplier address" maxlength="255"></textarea>
+                            <textarea id="address" name="address" placeholder="Supplier address" maxlength="255" required></textarea>
                         </div>
                     </div>
                     <div class="form-actions">

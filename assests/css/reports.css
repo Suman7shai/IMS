@@ -29,7 +29,23 @@
         .report-summary .profit-loss-card.loss strong { color: var(--danger); }
         .report-summary .profit-loss-card.break-even strong { color: var(--muted); }
 
-        .profit-detail-btn { margin-bottom: 16px; }
+        .report-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .profit-detail-btn {
+            margin: 0;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font: inherit;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
         .profit-details {
             display: none;
             background: rgba(255,255,255,0.92);

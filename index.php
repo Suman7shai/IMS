@@ -48,6 +48,6 @@ if (isset($_SESSION['user_id'])) {
         </section>
     </main>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="/Project_IMS/assets/js/logic.js"></script>
+    <script src="/Project_IMS/assests/js/logic.js"></script>
 </body>
 </html>

@@ -58,15 +58,11 @@ $total_in = 0;
 $total_out = 0;
 $total_in_value = 0;
 $total_out_value = 0;
-$grand_total_quantity = 0;
-$grand_total_amount = 0;
 $profit_detail_rows = [];
 
 foreach ($transactions as $transaction) {
     $quantity = (int)($transaction['quantity'] ?? 0);
     $value = (float)($transaction['total_price'] ?? 0);
-    $grand_total_quantity += $quantity;
-    $grand_total_amount += $value;
 
     if (strtolower((string)($transaction['type'] ?? '')) === 'in') {
         $total_in += $quantity;
@@ -200,7 +196,7 @@ function formatCurrency($amount) {
 
             <section class="report-summary">
                 <article class="stat-card">
-                    <span>Total Returns</span>
+                    <span>Total Purchases</span>
                     <strong><?= $total_in ?></strong>
                 </article>
                 <article class="stat-card">
@@ -218,8 +214,6 @@ function formatCurrency($amount) {
             </section>
 
             <?php if ($_SESSION['role'] === 'admin'): ?>
-            <button type="button" class="primary-btn profit-detail-btn" id="profitDetailBtn">Check Profit / Loss</button>
-
             <section class="profit-details" id="profitDetails">
                 <div class="panel-head">
                     <div>
@@ -320,7 +314,12 @@ function formatCurrency($amount) {
                         <p class="panel-tag">Report</p>
                         <h2>Report</h2>
                     </div>
-                    <button type="button" class="print-report-btn" id="printReportBtn">Print / Save PDF</button>
+                    <div class="report-actions">
+                        <?php if ($_SESSION['role'] === 'admin'): ?>
+                            <button type="button" class="primary-btn profit-detail-btn" id="profitDetailBtn">Check Profit / Loss</button>
+                        <?php endif; ?>
+                        <button type="button" class="print-report-btn" id="printReportBtn">Print / Save PDF</button>
+                    </div>
                 </div>
 
                 <div class="table-wrap">
@@ -359,22 +358,36 @@ function formatCurrency($amount) {
                         </tbody>
                         <tfoot class="screen-total-row">
                             <tr>
-                                <td colspan="2">Grand Total</td>
+                                <td colspan="2">Purchase Total</td>
+                                <td>IN</td>
+                                <td><?= $total_in ?></td>
                                 <td></td>
-                                <td class="grand-total-quantity"><?= $grand_total_quantity ?></td>
+                                <td><?= formatCurrency($total_in_value) ?></td>
                                 <td></td>
-                                <td><?= formatCurrency($grand_total_amount) ?></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">Sales Total</td>
+                                <td>OUT</td>
+                                <td><?= $total_out ?></td>
+                                <td></td>
+                                <td><?= formatCurrency($total_out_value) ?></td>
                                 <td></td>
                                 <td></td>
                             </tr>
                         </tfoot>
                     </table>
                     <div class="print-total-row">
-                        <span>Grand Total</span>
+                        <span>IN Total</span>
                         <span></span>
-                        <span><?= $grand_total_quantity ?></span>
+                        <span><?= $total_in ?></span>
                         <span></span>
-                        <span><?= formatCurrency($grand_total_amount) ?></span>
+                        <span><?= formatCurrency($total_in_value) ?></span>
+                        <span>OUT Total</span>
+                        <span></span>
+                        <span><?= $total_out ?></span>
+                        <span></span>
+                        <span><?= formatCurrency($total_out_value) ?></span>
                     </div>
                 </div>
             </section>

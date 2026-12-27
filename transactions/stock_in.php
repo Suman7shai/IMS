@@ -8,6 +8,27 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['ajax_search'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    $suggestionTerm = is_string($_GET['ajax_search']) ? trim($_GET['ajax_search']) : '';
+
+    if (mb_strlen($suggestionTerm) < 2) {
+        echo json_encode([]);
+        exit;
+    }
+
+    $suggestionStmt = $pdo->prepare("
+        SELECT id, name, quantity, cost_price
+        FROM products
+        WHERE name LIKE ?
+        ORDER BY name
+        LIMIT 8
+    ");
+    $suggestionStmt->execute([$suggestionTerm . '%']);
+    echo json_encode($suggestionStmt->fetchAll(), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $productIds = $_POST['product_id'] ?? [];
     $quantities = $_POST['quantity'] ?? [];
@@ -193,11 +214,7 @@ unset($_SESSION['success'], $_SESSION['error']);
                 <form method="POST">
                     <div class="form-grid stock-in-party-fields">
                         <div class="field">
-                            <label for="customer_name">Customer Name (Optional)</label>
-                            <input type="text" id="customer_name" name="customer_name" placeholder="Enter customer name" pattern="[\p{L}][\p{L} '\-]*" title="Use letters, spaces, apostrophes, and hyphens only." maxlength="100">
-                        </div>
-                        <div class="field">
-                            <label for="supplier_name">Supplier Name (Optional)</label>
+                            <label for="supplier_name">Supplier Name</label>
                             <select id="supplier_name" name="supplier_name">
                                 <option value="">Select supplier</option>
                                 <?php foreach ($suppliers as $supplier): ?>
@@ -205,18 +222,27 @@ unset($_SESSION['success'], $_SESSION['error']);
                                 <?php endforeach; ?>
                             </select>
                         </div>
+                        <div class="field">
+                            <label for="customer_name">Customer Name</label>
+                            <input type="text" id="customer_name" name="customer_name" placeholder="Enter customer name" pattern="[\p{L}][\p{L} '\-]*" title="Use letters, spaces, apostrophes, and hyphens only." maxlength="100">
+                        </div>
                     </div>
 
                     <div class="stock-in-items" id="stockInItems">
                         <div class="stock-in-item">
                         <div class="field">
                             <label>Product</label>
-                            <select name="product_id[]" required>
-                                <option value="">Select a product</option>
-                                <?php foreach ($products as $product): ?>
-                                    <option value="<?= (int)$product['id'] ?>" data-price="<?= htmlspecialchars($product['cost_price']) ?>"><?= htmlspecialchars($product['name']) ?> (Current: <?= (int)$product['quantity'] ?>)</option>
-                                <?php endforeach; ?>
-                            </select>
+                            <div class="product-search-field" data-stock-label="Current">
+                                <input
+                                    type="search"
+                                    class="product-search-input"
+                                    placeholder="Type at least 2 letters of a product name..."
+                                    autocomplete="off"
+                                    required
+                                >
+                                <input type="hidden" name="product_id[]" data-product-id>
+                                <ul class="product-suggestions" role="listbox" hidden></ul>
+                            </div>
                         </div>
 
                         <div class="field">
@@ -231,9 +257,10 @@ unset($_SESSION['success'], $_SESSION['error']);
 
                         <div class="field">
                             <label>Notes</label>
-                            <input type="text" name="notes[]" placeholder="Optional remarks" maxlength="1000" pattern="[\p{L}\p{N}\s.,'&quot;!?()\/&amp;@:#%+\-_]*">
+                            <input type="text" name="notes[]" placeholder="Remarks" maxlength="1000" pattern="[\p{L}\p{N}\s.,'&quot;!?()\/&amp;@:#%+\-_]*" required>
                         </div>
                         <button type="button" class="remove-stock-in secondary-btn">Remove</button>
+                        <small class="product-availability" aria-live="polite"></small>
                         </div>
                     </div>
                     <button type="button" class="secondary-btn add-stock-in" id="addStockIn">+ Add Another Item</button>
@@ -297,6 +324,7 @@ unset($_SESSION['success'], $_SESSION['error']);
     </div>
 
     <script src="/Project_IMS/assests/js/dashboard.js"></script>
+    <script src="/Project_IMS/assests/js/search.js?v=<?= filemtime(__DIR__ . '/../assests/js/search.js') ?>"></script>
     <script>
         const stockInItems = document.getElementById('stockInItems');
         const addStockIn = document.getElementById('addStockIn');
@@ -305,8 +333,11 @@ unset($_SESSION['success'], $_SESSION['error']);
         addStockIn.addEventListener('click', () => {
             const newItem = firstStockInItem.cloneNode(true);
             newItem.querySelectorAll('input').forEach((input) => { input.value = ''; });
-            newItem.querySelector('select').selectedIndex = 0;
+            newItem.querySelector('.product-suggestions').replaceChildren();
+            newItem.querySelector('.product-suggestions').hidden = true;
+            newItem.querySelector('.product-availability').textContent = '';
             stockInItems.appendChild(newItem);
+            window.initializeProductSearch(newItem.querySelector('.product-search-field'));
         });
 
         stockInItems.addEventListener('click', (event) => {
@@ -318,14 +349,6 @@ unset($_SESSION['success'], $_SESSION['error']);
             }
         });
 
-        stockInItems.addEventListener('change', (event) => {
-            if (event.target.tagName !== 'SELECT') {
-                return;
-            }
-            const selectedOption = event.target.options[event.target.selectedIndex];
-            const priceInput = event.target.closest('.stock-in-item').querySelector('input[name="unit_price[]"]');
-            priceInput.value = selectedOption.dataset.price || '';
-        });
     </script>
 </body>
 </html>

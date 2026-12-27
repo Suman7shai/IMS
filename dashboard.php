@@ -31,15 +31,25 @@ $low_stock_products = $pdo->query("
     ORDER BY quantity ASC
 ")->fetchAll();
 
-// Recent 5 transactions
-$recent_txns = $pdo->query("
+// Show the latest stock-in and sales transactions separately.
+$recent_txn_query = $pdo->prepare("
     SELECT t.*, p.name as product_name, u.full_name
     FROM txns t
     JOIN products p ON t.product_id = p.id
-    JOIN users u ON t.user_id = u.id
-    ORDER BY t.txn_date DESC
+    LEFT JOIN users u ON t.user_id = u.id
+    WHERE t.type = ?
+    ORDER BY t.txn_date DESC, t.id DESC
     LIMIT 5
-")->fetchAll();
+");
+$recent_txns = [];
+foreach (['in', 'out'] as $transactionType) {
+    $recent_txn_query->execute([$transactionType]);
+    $recent_txns = array_merge($recent_txns, $recent_txn_query->fetchAll());
+}
+usort($recent_txns, static function ($left, $right) {
+    $dateOrder = strtotime($right['txn_date']) <=> strtotime($left['txn_date']);
+    return $dateOrder !== 0 ? $dateOrder : (int)$right['id'] <=> (int)$left['id'];
+});
 
 // Last transaction time
 $last_updated = $pdo->query("

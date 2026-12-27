@@ -195,6 +195,25 @@ unset($_SESSION['success'], $_SESSION['error']);
 
                 <form method="POST" action="add.php">
                     <div class="form-grid">
+                         <div class="form-group">
+                            <label for="supplier_id">Supplier</label>
+                            <select id="supplier_id" name="supplier_id" required>
+                                <option value="">Select Supplier</option>
+                                <?php foreach ($suppliers as $supplier): ?>
+                                    <option value="<?= (int)$supplier['id'] ?>"><?= htmlspecialchars($supplier['name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="category_id">Category</label>
+                            <select id="category_id" name="category_id" required>
+                                <option value="">Select Category</option>
+                                <?php foreach ($categories as $category): ?>
+                                    <option value="<?= (int)$category['id'] ?>"><?= htmlspecialchars($category['name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                         
                         <div class="form-group full">
                             <label for="name">Product Name</label>
                             <input type="text" id="name" name="name" placeholder="Enter product name" pattern="[\p{L}\p{N}]+( [\p{L}\p{N}]+)*" title="Product name must contain only letters, numbers, and spaces." minlength="2" maxlength="150" required>
@@ -203,26 +222,6 @@ unset($_SESSION['success'], $_SESSION['error']);
                         <div class="form-group full">
                             <label for="description">Description</label>
                             <textarea id="description" name="description" placeholder="Short product description" maxlength="1000" pattern="[\p{L}\p{N}\s.,'&quot;!?()\/&amp;@:#%+\-_]*"></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="category_id">Category</label>
-                            <select id="category_id" name="category_id">
-                                <option value="">Select Category</option>
-                                <?php foreach ($categories as $category): ?>
-                                    <option value="<?= (int)$category['id'] ?>"><?= htmlspecialchars($category['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="supplier_id">Supplier</label>
-                            <select id="supplier_id" name="supplier_id">
-                                <option value="">Select Supplier</option>
-                                <?php foreach ($suppliers as $supplier): ?>
-                                    <option value="<?= (int)$supplier['id'] ?>"><?= htmlspecialchars($supplier['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
                         </div>
 
                         <div class="form-group">

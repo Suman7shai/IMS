@@ -8,6 +8,27 @@ if (!isset($_SESSION['user_id'])) {
   exit;
 }
 
+if (isset($_GET['ajax_search'])) {
+  header('Content-Type: application/json; charset=utf-8');
+  $suggestionTerm = is_string($_GET['ajax_search']) ? trim($_GET['ajax_search']) : '';
+
+  if (mb_strlen($suggestionTerm) < 2) {
+    echo json_encode([]);
+    exit;
+  }
+
+  $suggestionStmt = $pdo->prepare("
+    SELECT id, name
+    FROM products
+    WHERE name LIKE ?
+    ORDER BY name
+    LIMIT 8
+  ");
+  $suggestionStmt->execute([$suggestionTerm . '%']);
+  echo json_encode($suggestionStmt->fetchAll(), JSON_UNESCAPED_UNICODE);
+  exit;
+}
+
 $search = $_GET['search'] ?? '';
 $category = $_GET['category'] ?? '';
 $low_stock = $_GET['low_stock'] ?? '';
@@ -153,7 +174,22 @@ unset($_SESSION['success'], $_SESSION['error']);
                 <form method="GET" class="toolbar-form">
                     <label>
                         Search Product
-                        <input type="search" name="search" value="<?= htmlspecialchars($search) ?>" placeholder="Type product name or description...">
+                        <div class="product-search-field" data-submit-on-select="true">
+                            <input
+                                type="search"
+                                id="productSearch"
+                                class="product-search-input"
+                                name="search"
+                                value="<?= htmlspecialchars($search) ?>"
+                                placeholder="Type at least 2 letters of a product name..."
+                                autocomplete="off"
+                                role="combobox"
+                                aria-autocomplete="list"
+                                aria-expanded="false"
+                                aria-controls="productSuggestions"
+                            >
+                            <ul id="productSuggestions" class="product-suggestions" role="listbox" hidden></ul>
+                        </div>
                     </label>
 
                     <label>
@@ -268,5 +304,6 @@ unset($_SESSION['success'], $_SESSION['error']);
     </div>
 
     <script src="/Project_IMS/assests/js/dashboard.js"></script>
+    <script src="/Project_IMS/assests/js/search.js?v=<?= filemtime(__DIR__ . '/../assests/js/search.js') ?>"></script>
 </body>
 </html>
